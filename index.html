@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf6f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="data:," />
+    <title>韩语敬语翻译（网页版）</title>
+    <style>
+      :root {
+        --bg: #faf6f0;
+        --surface: #ffffff;
+        --surface-2: #f3ede3;
+        --ink: #221c15;
+        --ink-2: #6f6455;
+        --line: #e5dac8;
+        --accent: #c93a2e;
+        --accent-ink: #ffffff;
+        --accent-soft: #fbeae7;
+        --gold: #b07d2b;
+        --ok: #2e7d4f;
+        --shadow: 0 1px 2px rgba(60, 42, 20, .06), 0 8px 24px rgba(60, 42, 20, .07);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16130f;
+          --surface: #211c16;
+          --surface-2: #2a241c;
+          --ink: #f2ead9;
+          --ink-2: #a99c86;
+          --line: #3a3226;
+          --accent: #e2574a;
+          --accent-ink: #ffffff;
+          --accent-soft: #3a2320;
+          --gold: #d9a44a;
+          --ok: #5cb98a;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+        line-height: 1.55;
+      }
+      .ko { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, sans-serif; }
+      main {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+      }
+
+      /* ---------- direction switch ---------- */
+      .dir-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px;
+        margin-bottom: 14px;
+      }
+      .dir-switch button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 8px 6px;
+        cursor: pointer;
+      }
+      .dir-switch button[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+      .dir-switch button .arr { color: var(--accent); font-weight: 800; }
+
+      /* ---------- cards ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .card + .card { margin-top: 12px; }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 16px 0;
+      }
+      .card-label {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        color: var(--ink-2);
+      }
+      .card-label b { color: var(--accent); font-weight: 800; }
+
+      textarea {
+        display: block;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 17px;
+        line-height: 1.6;
+        padding: 10px 16px 6px;
+        min-height: 118px;
+        resize: vertical;
+        outline: none;
+      }
+      textarea::placeholder { color: var(--ink-2); opacity: .75; }
+      .input-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 10px 10px 16px;
+      }
+      .count { font-size: 12px; color: var(--ink-2); }
+      .ghost-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 14px;
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .ghost-btn:active { background: var(--surface-2); }
+
+      .translate-btn {
+        appearance: none;
+        border: 0;
+        width: 100%;
+        margin-top: 12px;
+        min-height: 54px;
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .translate-btn:active { transform: translateY(1px); }
+      .translate-btn[disabled] { opacity: .55; }
+
+      /* ---------- output ---------- */
+      #outputCard { display: none; }
+      #outputCard.show { display: block; }
+      .output-text {
+        padding: 10px 16px 4px;
+        font-size: 21px;
+        line-height: 1.65;
+        font-weight: 600;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        white-space: pre-wrap;
+      }
+      .output-text.is-zh { font-weight: 500; }
+      .output-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 16px 14px;
+      }
+      .act-btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .act-btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .act-btn svg { width: 17px; height: 17px; flex: none; }
+      .act-btn .star { color: var(--gold); }
+      .error-msg {
+        display: none;
+        margin-top: 12px;
+        padding: 12px 16px;
+        border-radius: var(--radius);
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .error-msg.show { display: block; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 26px; }
+      h2 {
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0 0 4px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      h2 .sub { font-size: 12px; font-weight: 500; color: var(--ink-2); }
+      .preset-list { display: grid; gap: 8px; margin-top: 10px; }
+      .preset {
+        appearance: none;
+        text-align: left;
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px 16px;
+        font: inherit;
+        color: var(--ink);
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .preset:active { background: var(--surface-2); }
+      .preset .zh { display: block; font-size: 15px; font-weight: 700; }
+      .preset .ko-line { display: block; margin-top: 2px; font-size: 14.5px; color: var(--ink-2); }
+
+      .history-list { display: grid; gap: 8px; margin-top: 10px; }
+      .hist {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px 16px 10px;
+      }
+      .hist.pinned { border-color: var(--gold); }
+      .hist .src { font-size: 13.5px; color: var(--ink-2); }
+      .hist .dst { font-size: 16.5px; font-weight: 600; margin-top: 2px; word-break: keep-all; overflow-wrap: break-word; }
+      .hist .row {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+        margin-left: -10px;
+      }
+      .hist .row .ghost-btn { font-size: 13.5px; font-weight: 700; }
+      .hist .row .pin-btn[aria-pressed="true"] { color: var(--gold); }
+      .empty-note { font-size: 14px; color: var(--ink-2); padding: 6px 2px; }
+      .home-tip {
+        margin-top: 30px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ink-2);
+      }
+
+      /* ---------- toast ---------- */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(26px + env(safe-area-inset-bottom));
+        transform: translate(-50%, 16px);
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 14.5px;
+        font-weight: 700;
+        padding: 10px 20px;
+        border-radius: 999px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+        z-index: 50;
+        max-width: calc(100vw - 48px);
+        text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) {
+        .toast { transition: none; }
+        .translate-btn:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- direction -->
+      <div class="dir-switch" role="group" aria-label="翻译方向">
+        <button type="button" id="dirZhKo" aria-pressed="true">中文 <span class="arr">→</span> 韩语敬语</button>
+        <button type="button" id="dirKoZh" aria-pressed="false">韩语 <span class="arr">→</span> 中文</button>
+      </div>
+
+      <!-- input -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label" id="inputLabel">输入中文</span>
+        </div>
+        <textarea id="input" lang="zh-CN" placeholder="想对买家说的话，写中文就行"></textarea>
+        <div class="input-foot">
+          <span class="count" id="charCount">0 字</span>
+          <button type="button" class="ghost-btn" id="clearBtn">清空</button>
+        </div>
+      </div>
+
+      <button type="button" class="translate-btn" id="translateBtn">翻 译</button>
+      <p class="error-msg" id="errorMsg" role="alert"></p>
+
+      <!-- output -->
+      <div class="card" id="outputCard">
+        <div class="card-head">
+          <span class="card-label" id="outputLabel">韩语 · <b>敬语 합니다체</b></span>
+        </div>
+        <div class="output-text ko" id="outputText" lang="ko"></div>
+        <div class="output-actions">
+          <button type="button" class="act-btn primary" id="copyBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制
+          </button>
+          <button type="button" class="act-btn" id="speakBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            朗读
+          </button>
+          <button type="button" class="act-btn" id="favBtn" aria-pressed="false">
+            <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.57l-5.9 3.1 1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
+            收藏
+          </button>
+        </div>
+      </div>
+
+      <!-- presets -->
+      <section aria-labelledby="presetTitle">
+        <h2 id="presetTitle">卖家常用句 <span class="sub">点一下直接出韩语，不用联网翻译</span></h2>
+        <div class="preset-list" id="presetList"></div>
+      </section>
+
+      <!-- history -->
+      <section aria-labelledby="historyTitle">
+        <h2 id="historyTitle">历史 <span class="sub">收藏的会置顶，方便下次直接复制重发</span></h2>
+        <div class="history-list" id="historyList"></div>
+        <p class="empty-note" id="historyEmpty">还没有翻译记录。</p>
+      </section>
+
+      <p class="home-tip">放到手机桌面：用 Safari 打开本页 → 点底部分享按钮 → 选「添加到主屏幕」，以后点桌面图标就能直接打开。</p>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* ============ 预置常用句（人工译定，합니다체） ============ */
+      var PRESETS = [
+        { zh: "您好，谢谢咨询", ko: "안녕하세요, 문의해 주셔서 감사합니다." },
+        { zh: "请告诉我您的个人通关码", ko: "개인통관고유부호를 알려 주시기 바랍니다." },
+        { zh: "今天可以发货", ko: "오늘 발송 가능합니다." },
+        { zh: "从海外发货，4~7 天内发出", ko: "배송은 해외에서 발송될 때가 있어 4~7일 이내 발송합니다." },
+        { zh: "最近发不了便利店快递，要便利店快递得等到 24 号；现在可以发一般快递，运费 3000 韩元", ko: "안녕하세요, 요즘 편의점 택배로는 발송이 어렵습니다. 편의점 택배로 받으시려면 24일까지 기다리셔야 합니다. 현재는 일반 택배로 발송 가능하고, 배송비는 3,000원입니다." },
+        { zh: "不好意思，这个已经卖完了", ko: "죄송합니다, 해당 상품은 이미 판매 완료되었습니다." }
+      ];
+
+      /* ============ 状态 ============ */
+      var direction = "zh-ko"; // or "ko-zh"
+      var histEntries = [];        // {id, src, dst, dir, pinned}
+      var nextId = 1;
+      var currentEntryId = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var inputEl = $("input"), outputCard = $("outputCard"), outputText = $("outputText"),
+          translateBtn = $("translateBtn"), errorMsg = $("errorMsg"), toastEl = $("toast");
+
+      /* ============ 敬语转换：把 해요체 句尾改成 합니다체 ============ */
+      function formalizeKorean(text) {
+        var t = text;
+        // 疑问句先行
+        t = t.replace(/아니에요\?/g, "아닙니까?");
+        t = t.replace(/이에요\?/g, "입니까?");
+        t = t.replace(/예요\?/g, "입니까?");
+        t = t.replace(/있어요\?/g, "있습니까?");
+        t = t.replace(/없어요\?/g, "없습니까?");
+        t = t.replace(/해요\?/g, "합니까?");
+        t = t.replace(/돼요\?/g, "됩니까?");
+        t = t.replace(/을까요\?/g, "습니까?");
+        t = t.replace(/할까요\?/g, "합니까?");
+        t = t.replace(/세요\?/g, "십니까?");
+        // 特定动词的 -ㄹ게요 / -ㄹ께요
+        t = t.replace(/할게요/g, "하겠습니다");
+        t = t.replace(/보낼게요/g, "보내겠습니다");
+        t = t.replace(/확인할게요/g, "확인하겠습니다");
+        t = t.replace(/연락할게요/g, "연락하겠습니다");
+        t = t.replace(/드릴게요/g, "드리겠습니다");
+        t = t.replace(/할께요/g, "하겠습니다");
+        t = t.replace(/보낼께요/g, "보내겠습니다");
+        t = t.replace(/드릴께요/g, "드리겠습니다");
+        // 金额 띄어쓰기 修正
+        t = t.replace(/원 입니다/g, "원입니다");
+        // 陈述句
+        t = t.replace(/아니에요/g, "아닙니다");
+        t = t.replace(/거예요/g, "것입니다");
+        t = t.replace(/이에요/g, "입니다");
+        t = t.replace(/예요/g, "입니다");
+        t = t.replace(/있어요/g, "있습니다");
+        t = t.replace(/없어요/g, "없습니다");
+        t = t.replace(/해요/g, "합니다");
+        t = t.replace(/돼요/g, "됩니다");
+        t = t.replace(/에요/g, "입니다");
+        // 请求/命令：-(으)세요 → -(으)십시오
+        t = t.replace(/주세요/g, "주십시오");
+        t = t.replace(/세요(?=[.\s]|$)/g, "십시오");
+        return t;
+      }
+
+      /* ============ 术语预处理：机器翻译常把「通关码」译错，先换成韩语原文术语 ============ */
+      function preprocessZh(text) {
+        return text
+          .replace(/个人通关码/g, "개인통관고유부호")
+          .replace(/通关码/g, "개인통관고유부호");
+      }
+
+      /* ============ 翻译接口（多路兜底） ============ */
+      // 带超时的 fetch：某个接口被网络挡住时快速失败、切下一家，不让用户干等
+      function fetchTimeout(url, options, ms) {
+        options = options || {};
+        if (typeof AbortController === "undefined") return fetch(url, options);
+        var ctrl = new AbortController();
+        options.signal = ctrl.signal;
+        var timer = setTimeout(function () { ctrl.abort(); }, ms || 9000);
+        return fetch(url, options).then(function (r) {
+          clearTimeout(timer);
+          return r;
+        }, function (e) {
+          clearTimeout(timer);
+          throw e;
+        });
+      }
+      function fetchJson(url) {
+        return fetchTimeout(url, { method: "GET" }, 9000).then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.json();
+        });
+      }
+      function viaClients5(text, sl, tl) {
+        var url = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex" +
+          "&sl=" + sl + "&tl=" + tl + "&q=" + encodeURIComponent(text);
+        return fetchJson(url).then(function (data) {
+          if (Array.isArray(data)) return data.join("");
+          if (data && Array.isArray(data.sentences)) {
+            return data.sentences.map(function (s) { return s.trans || ""; }).join("");
+          }
+          throw new Error("bad data");
+        });
+      }
+      function viaGtx(text, sl, tl) {
+        var url = "https://translate.googleapis.com/translate_a/single?client=gtx" +
+          "&sl=" + sl + "&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text);
+        return fetchJson(url).then(function (data) {
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            return data[0].map(function (s) { return s[0] || ""; }).join("");
+          }
+          throw new Error("bad data");
+        });
+      }
+      function viaMyMemory(text, sl, tl) {
+        var pair = (sl === "zh-CN" ? "zh-CN" : sl) + "|" + (tl === "zh-CN" ? "zh-CN" : tl);
+        var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+          "&langpair=" + encodeURIComponent(pair);
+        return fetchJson(url).then(function (data) {
+          var out = data && data.responseData && data.responseData.translatedText;
+          if (!out || /MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(out)) throw new Error("quota");
+          return out;
+        });
+      }
+      // 微软翻译（Edge 浏览器同款接口）：先取一个短期令牌再翻译，国内网络可直连
+      var msToken = null, msTokenAt = 0;
+      function getMsToken() {
+        if (msToken && Date.now() - msTokenAt < 8 * 60 * 1000) return Promise.resolve(msToken);
+        return fetchTimeout("https://edge.microsoft.com/translate/auth", { method: "GET" }, 9000)
+          .then(function (r) {
+            if (!r.ok) throw new Error("http " + r.status);
+            return r.text();
+          })
+          .then(function (t) {
+            if (!t) throw new Error("empty token");
+            msToken = t; msTokenAt = Date.now();
+            return t;
+          });
+      }
+      function viaMicrosoft(text, sl, tl) {
+        var from = sl === "zh-CN" ? "zh-Hans" : "ko";
+        var to = tl === "zh-CN" ? "zh-Hans" : "ko";
+        var url = "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0" +
+          "&from=" + from + "&to=" + to;
+        return getMsToken().then(function (token) {
+          return fetchTimeout(url, {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify([{ Text: text }])
+          }, 9000).then(function (r) {
+            if (!r.ok) throw new Error("http " + r.status);
+            return r.json();
+          }).then(function (data) {
+            var out = data && data[0] && data[0].translations && data[0].translations[0] &&
+              data[0].translations[0].text;
+            if (!out) throw new Error("bad data");
+            return out;
+          });
+        });
+      }
+      // 顺序：微软、MyMemory 在国内可直连，排前面；谷歌两路在国内连不上，
+      // 留作最后兜底（开 VPN 或人在韩国时可用）。
+      var PROVIDERS = [viaMicrosoft, viaMyMemory, viaClients5, viaGtx];
+
+      // 长句按标点切块，逐块翻译再拼回
+      function chunkText(text) {
+        var parts = text.match(/[^。！？!?\n]+[。！？!?\n]?/g) || [text];
+        var chunks = [], cur = "";
+        parts.forEach(function (p) {
+          if ((cur + p).length > 160 && cur) { chunks.push(cur); cur = p; }
+          else cur += p;
+        });
+        if (cur) chunks.push(cur);
+        return chunks;
+      }
+      function translateChain(text, sl, tl, providerIdx) {
+        var chunks = chunkText(text), results = [], i = 0;
+        function next() {
+          if (i >= chunks.length) return Promise.resolve(results.join(""));
+          var c = chunks[i++];
+          return PROVIDERS[providerIdx](c, sl, tl).then(function (r) {
+            results.push(r); return next();
+          });
+        }
+        return next();
+      }
+      function translateText(text, sl, tl) {
+        var chain = Promise.reject(new Error("start"));
+        PROVIDERS.forEach(function (_, idx) {
+          chain = chain.catch(function () { return translateChain(text, sl, tl, idx); });
+        });
+        return chain;
+      }
+
+      /* ============ UI ============ */
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { toastEl.classList.remove("show"); }, 1600);
+      }
+      function copyText(text, doneMsg) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); showToast(doneMsg || "已复制，去闪电粘贴吧"); }
+          catch (e) { showToast("复制失败，长按文字手动复制"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(doneMsg || "已复制，去闪电粘贴吧");
+          }, fallback);
+        } else fallback();
+      }
+      function setDirection(dir) {
+        direction = dir;
+        $("dirZhKo").setAttribute("aria-pressed", dir === "zh-ko" ? "true" : "false");
+        $("dirKoZh").setAttribute("aria-pressed", dir === "ko-zh" ? "true" : "false");
+        $("inputLabel").textContent = dir === "zh-ko" ? "输入中文" : "粘贴买家发来的韩语";
+        inputEl.lang = dir === "zh-ko" ? "zh-CN" : "ko";
+        inputEl.placeholder = dir === "zh-ko"
+          ? "想对买家说的话，写中文就行"
+          : "把买家的韩语消息粘贴到这里";
+        outputCard.classList.remove("show");
+        errorMsg.classList.remove("show");
+        currentEntryId = null;
+      }
+      $("dirZhKo").addEventListener("click", function () { setDirection("zh-ko"); });
+      $("dirKoZh").addEventListener("click", function () { setDirection("ko-zh"); });
+
+      inputEl.addEventListener("input", function () {
+        $("charCount").textContent = inputEl.value.length + " 字";
+      });
+      $("clearBtn").addEventListener("click", function () {
+        inputEl.value = "";
+        $("charCount").textContent = "0 字";
+        inputEl.focus();
+      });
+
+      function showResult(srcText, dstText, dir, entryId) {
+        $("outputLabel").innerHTML = dir === "zh-ko"
+          ? "韩语 · <b>敬语 합니다체</b>"
+          : "中文意思";
+        outputText.textContent = dstText;
+        outputText.lang = dir === "zh-ko" ? "ko" : "zh-CN";
+        outputText.className = "output-text" + (dir === "zh-ko" ? " ko" : " is-zh");
+        $("speakBtn").style.display = dir === "zh-ko" ? "" : "none";
+        currentEntryId = entryId;
+        syncFavBtn();
+        outputCard.classList.add("show");
+        outputCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      function syncFavBtn() {
+        var e = histEntries.filter(function (h) { return h.id === currentEntryId; })[0];
+        var pinned = !!(e && e.pinned);
+        $("favBtn").setAttribute("aria-pressed", pinned ? "true" : "false");
+        $("favBtn").lastChild.textContent = pinned ? " 已收藏" : " 收藏";
+        $("favBtn").querySelector(".star").setAttribute("fill", pinned ? "currentColor" : "none");
+      }
+
+      function addHistory(src, dst, dir) {
+        var dup = histEntries.filter(function (h) { return h.src === src && h.dst === dst && h.dir === dir; })[0];
+        if (dup) return dup.id;
+        var entry = { id: nextId++, src: src, dst: dst, dir: dir, pinned: false };
+        histEntries.unshift(entry);
+        if (histEntries.length > 40) histEntries.length = 40;
+        renderHistory();
+        return entry.id;
+      }
+      function renderHistory() {
+        var list = $("historyList");
+        list.innerHTML = "";
+        var sorted = histEntries.slice().sort(function (a, b) {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return b.id - a.id;
+        });
+        $("historyEmpty").style.display = sorted.length ? "none" : "";
+        sorted.forEach(function (e) {
+          var div = document.createElement("div");
+          div.className = "hist" + (e.pinned ? " pinned" : "");
+          var src = document.createElement("div");
+          src.className = "src";
+          src.textContent = (e.dir === "zh-ko" ? "中 → 韩　" : "韩 → 中　") + e.src;
+          var dst = document.createElement("div");
+          dst.className = "dst" + (e.dir === "zh-ko" ? " ko" : "");
+          dst.lang = e.dir === "zh-ko" ? "ko" : "zh-CN";
+          dst.textContent = e.dst;
+          var row = document.createElement("div");
+          row.className = "row";
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button"; copyBtn.className = "ghost-btn";
+          copyBtn.textContent = "复制译文";
+          copyBtn.addEventListener("click", function () { copyText(e.dst); });
+          var reuseBtn = document.createElement("button");
+          reuseBtn.type = "button"; reuseBtn.className = "ghost-btn";
+          reuseBtn.textContent = "再看一次";
+          reuseBtn.addEventListener("click", function () {
+            setDirection(e.dir);
+            inputEl.value = e.src;
+            $("charCount").textContent = e.src.length + " 字";
+            showResult(e.src, e.dst, e.dir, e.id);
+          });
+          var pinBtn = document.createElement("button");
+          pinBtn.type = "button"; pinBtn.className = "ghost-btn pin-btn";
+          pinBtn.setAttribute("aria-pressed", e.pinned ? "true" : "false");
+          pinBtn.textContent = e.pinned ? "★ 已收藏" : "☆ 收藏";
+          pinBtn.addEventListener("click", function () {
+            e.pinned = !e.pinned;
+            renderHistory();
+            if (currentEntryId === e.id) syncFavBtn();
+          });
+          row.appendChild(copyBtn); row.appendChild(reuseBtn); row.appendChild(pinBtn);
+          div.appendChild(src); div.appendChild(dst); div.appendChild(row);
+          list.appendChild(div);
+        });
+      }
+
+      translateBtn.addEventListener("click", function () {
+        var text = inputEl.value.trim();
+        if (!text) { showToast("先输入要翻译的话"); inputEl.focus(); return; }
+        errorMsg.classList.remove("show");
+        translateBtn.disabled = true;
+        translateBtn.textContent = "翻译中…";
+        var sl = direction === "zh-ko" ? "zh-CN" : "ko";
+        var tl = direction === "zh-ko" ? "ko" : "zh-CN";
+        var sendText = direction === "zh-ko" ? preprocessZh(text) : text;
+        translateText(sendText, sl, tl).then(function (out) {
+          out = (out || "").trim();
+          if (!out) throw new Error("empty");
+          if (direction === "zh-ko") out = formalizeKorean(out);
+          var id = addHistory(text, out, direction);
+          showResult(text, out, direction, id);
+        }).catch(function () {
+          errorMsg.textContent = "翻译服务暂时连不上，请检查网络后重试。下面的常用句不用联网，可以先顶着用。";
+          errorMsg.classList.add("show");
+        }).then(function () {
+          translateBtn.disabled = false;
+          translateBtn.textContent = "翻 译";
+        });
+      });
+
+      $("copyBtn").addEventListener("click", function () {
+        if (outputText.textContent) copyText(outputText.textContent);
+      });
+      $("speakBtn").addEventListener("click", function () {
+        var text = outputText.textContent;
+        if (!text || !("speechSynthesis" in window)) { showToast("这台设备不支持朗读"); return; }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      });
+      $("favBtn").addEventListener("click", function () {
+        var e = histEntries.filter(function (h) { return h.id === currentEntryId; })[0];
+        if (!e) return;
+        e.pinned = !e.pinned;
+        renderHistory();
+        syncFavBtn();
+        showToast(e.pinned ? "已收藏，置顶了" : "已取消收藏");
+      });
+
+      /* ============ 常用句 ============ */
+      var presetList = $("presetList");
+      PRESETS.forEach(function (p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset";
+        var zh = document.createElement("span");
+        zh.className = "zh"; zh.textContent = p.zh;
+        var ko = document.createElement("span");
+        ko.className = "ko-line ko"; ko.lang = "ko"; ko.textContent = p.ko;
+        btn.appendChild(zh); btn.appendChild(ko);
+        btn.addEventListener("click", function () {
+          setDirection("zh-ko");
+          inputEl.value = p.zh;
+          $("charCount").textContent = p.zh.length + " 字";
+          var id = addHistory(p.zh, p.ko, "zh-ko");
+          showResult(p.zh, p.ko, "zh-ko", id);
+        });
+        presetList.appendChild(btn);
+      });
+
+      renderHistory();
+    </script>
+  </body>
+</html>
